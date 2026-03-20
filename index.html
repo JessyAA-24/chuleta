@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>📌 Mis Chuletas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:linear-gradient(135deg,#f1f5f9,#eef2ff);min-height:100vh;padding:24px}
+  .header{max-width:1100px;margin:0 auto 20px;display:flex;flex-direction:column;gap:12px}
+  .header-top{display:flex;align-items:center;justify-content:space-between}
+  .header-top h1{font-size:1.5rem;font-weight:800;color:#1e293b}
+  .header-top p{color:#94a3b8;font-size:.8rem;margin-top:2px}
+  .btn-new{background:#4f46e5;color:#fff;border:none;padding:10px 18px;border-radius:12px;font-size:.85rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px #4f46e540;transition:background .2s,transform .1s}
+  .btn-new:hover{background:#4338ca;transform:translateY(-1px)}
+  .search-wrap{position:relative}
+  .search-wrap span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:.9rem}
+  .search-wrap input{width:100%;padding:10px 16px 10px 36px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;font-size:.85rem;outline:none;box-shadow:0 2px 6px #0001;transition:box-shadow .2s}
+  .search-wrap input:focus{box-shadow:0 0 0 3px #a5b4fc80}
+  .tags-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .tags-filter span.label{font-size:.75rem;color:#94a3b8;font-weight:600}
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .15s;border:none;outline:none}
+  .tag.inactive{background:#e2e8f0;color:#64748b}
+  .tag.inactive:hover{background:#cbd5e1}
+  .tag.active{background:#4f46e5;color:#fff}
+  .tag .rm{background:none;border:none;cursor:pointer;color:inherit;font-size:.85rem;line-height:1;padding:0 2px}
+  .grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .card{border-radius:14px;padding:16px;box-shadow:0 4px 12px #0001;display:flex;flex-direction:column;gap:8px;position:relative;transition:transform .2s,box-shadow .2s;min-height:150px}
+  .card:hover{transform:translateY(-3px);box-shadow:0 8px 24px #0002}
+  .card-actions{display:flex;gap:4px;opacity:0;transition:opacity .2s}
+  .card:hover .card-actions{opacity:1}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .card h3{font-size:.85rem;font-weight:700;color:#1e293b;flex:1;line-height:1.3}
+  .card pre{font-size:.78rem;color:#374151;white-space:pre-wrap;line-height:1.6;flex:1;font-family:inherit}
+  .card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .act-btn{background:#ffffff90;border:none;border-radius:6px;padding:3px 7px;font-size:.75rem;cursor:pointer;color:#475569;transition:background .15s,color .15s}
+  .act-btn:hover.edit{color:#4f46e5;background:#fff}
+  .act-btn:hover.del{color:#ef4444;background:#fff}
+  .empty{text-align:center;padding:80px 0;color:#94a3b8}
+  .empty div{font-size:3rem;margin-bottom:10px}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:#00000066;display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .modal{background:#fff;border-radius:18px;width:100%;max-width:440px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 60px #0003}
+  .modal h2{font-size:1.1rem;font-weight:700;color:#1e293b}
+  .modal input,.modal textarea{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:.85rem;outline:none;font-family:inherit;transition:box-shadow .2s;width:100%}
+  .modal input:focus,.modal textarea:focus{box-shadow:0 0 0 3px #a5b4fc80}
+  .modal textarea{resize:vertical;min-height:120px}
+  .colors{display:flex;gap:8px;align-items:center}
+  .colors span{font-size:.75rem;color:#94a3b8;font-weight:600}
+  .color-dot{width:26px;height:26px;border-radius:50%;cursor:pointer;transition:transform .15s;border:2px solid transparent}
+  .color-dot.sel{transform:scale(1.3);border-color:#1e293b}
+  .tag-row{display:flex;gap:8px}
+  .tag-row input{flex:1}
+  .tag-row button{background:#eef2ff;color:#4f46e5;border:none;border-radius:8px;padding:6px 14px;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap}
+  .tag-row button:hover{background:#e0e7ff}
+  .modal-footer{display:flex;justify-content:flex-end;gap:8px}
+  .btn-cancel{background:none;border:none;padding:9px 16px;border-radius:10px;font-size:.85rem;color:#64748b;cursor:pointer}
+  .btn-cancel:hover{background:#f1f5f9}
+  .btn-save{background:#4f46e5;color:#fff;border:none;padding:9px 18px;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer}
+  .btn-save:hover{background:#4338ca}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState, useMemo} = React;
+
+const COLORS = [
+  {bg:"#FEF08A",border:"#EAB308"},
+  {bg:"#FBCFE8",border:"#EC4899"},
+  {bg:"#BBF7D0",border:"#22C55E"},
+  {bg:"#BAE6FD",border:"#0EA5E9"},
+  {bg:"#FED7AA",border:"#F97316"},
+  {bg:"#E9D5FF",border:"#A855F7"},
+];
+
+const INIT = [
+  {id:1,title:"Atajos VSCode",content:"Ctrl+P → abrir archivo\nCtrl+Shift+P → comandos\nAlt+↑↓ → mover línea\nCtrl+D → selección múltiple",color:0,tags:["dev","atajos"]},
+  {id:2,title:"Git básico",content:"git status\ngit add .\ngit commit -m 'msg'\ngit push origin main",color:2,tags:["dev","git"]},
+  {id:3,title:"Reunión diaria",content:"• ¿Qué hice ayer?\n• ¿Qué haré hoy?\n• ¿Algún bloqueo?",color:3,tags:["trabajo"]},
+];
+
+function Tag({label, active, onRemove, onClick}){
+  return <button className={`tag ${active?"active":"inactive"}`} onClick={onClick}>
+    #{label}{onRemove&&<span className="rm" onClick={e=>{e.stopPropagation();onRemove(label)}}>×</span>}
+  </button>;
+}
+
+function Modal({note, onSave, onClose}){
+  const [title,setTitle]=useState(note?.title||"");
+  const [content,setContent]=useState(note?.content||"");
+  const [color,setColor]=useState(note?.color??0);
+  const [tags,setTags]=useState(note?.tags||[]);
+  const [ti,setTi]=useState("");
+  const addTag=()=>{const t=ti.trim().toLowerCase().replace(/\s+/g,"-");if(t&&!tags.includes(t))setTags([...tags,t]);setTi("");};
+  const save=()=>{if(!title.trim()&&!content.trim())return;onSave({...note,title,content,color,tags,id:note?.id||Date.now()});};
+  return <div className="overlay" onClick={onClose}>
+    <div className="modal" onClick={e=>e.stopPropagation()}>
+      <h2>{note?.id?"Editar nota":"Nueva nota"}</h2>
+      <input placeholder="Título de la chuleta..." value={title} onChange={e=>setTitle(e.target.value)}/>
+      <textarea placeholder="Contenido, atajos, comandos..." value={content} onChange={e=>setContent(e.target.value)}/>
+      <div className="colors">
+        <span>Color:</span>
+        {COLORS.map((c,i)=><div key={i} className={`color-dot${color===i?" sel":""}`}
+          style={{background:c.bg,outline:`2px solid ${c.border}`}} onClick={()=>setColor(i)}/>)}
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:8}}>
+        <span style={{fontSize:".75rem",color:"#94a3b8",fontWeight:600}}>Etiquetas:</span>
+        <div className="tag-row">
+          <input placeholder="nueva etiqueta..." value={ti} onChange={e=>setTi(e.target.value)}
+            onKeyDown={e=>e.key==="Enter"&&addTag()}/>
+          <button onClick={addTag}>+ Añadir</button>
+        </div>
+        <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+          {tags.map(t=><Tag key={t} label={t} onRemove={rt=>setTags(tags.filter(x=>x!==rt))}/>)}
+        </div>
+      </div>
+      <div className="modal-footer">
+        <button className="btn-cancel" onClick={onClose}>Cancelar</button>
+        <button className="btn-save" onClick={save}>💾 Guardar</button>
+      </div>
+    </div>
+  </div>;
+}
+
+function Card({note, onEdit, onDelete}){
+  const c=COLORS[note.color];
+  return <div className="card" style={{background:c.bg,borderLeft:`4px solid ${c.border}`}}>
+    <div className="card-top">
+      <h3>{note.title||<em style={{color:"#94a3b8"}}>Sin título</em>}</h3>
+      <div className="card-actions">
+        <button className="act-btn edit" onClick={()=>onEdit(note)}>✏️</button>
+        <button className="act-btn del" onClick={()=>onDelete(note.id)}>🗑</button>
+      </div>
+    </div>
+    <pre>{note.content}</pre>
+    <div className="card-tags">{note.tags.map(t=><Tag key={t} label={t}/>)}</div>
+  </div>;
+}
+
+function App(){
+  const [notes,setNotes]=useState(INIT);
+  const [modal,setModal]=useState(null);
+  const [search,setSearch]=useState("");
+  const [activeTag,setActiveTag]=useState(null);
+
+  const allTags=useMemo(()=>{const s=new Set();notes.forEach(n=>n.tags.forEach(t=>s.add(t)));return[...s].sort();},[notes]);
+  const filtered=useMemo(()=>notes.filter(n=>{
+    const q=search.toLowerCase();
+    const ms=!q||n.title.toLowerCase().includes(q)||n.content.toLowerCase().includes(q)||n.tags.some(t=>t.includes(q));
+    const mt=!activeTag||n.tags.includes(activeTag);
+    return ms&&mt;
+  }),[notes,search,activeTag]);
+
+  const saveNote=n=>{setNotes(p=>p.find(x=>x.id===n.id)?p.map(x=>x.id===n.id?n:x):[...p,n]);setModal(null);};
+  const delNote=id=>setNotes(p=>p.filter(n=>n.id!==id));
+
+  return <>
+    <div className="header">
+      <div className="header-top">
+        <div><h1>📌 Mis Chuletas</h1><p>{notes.length} notas guardadas</p></div>
+        <button className="btn-new" onClick={()=>setModal({})}>✏️ Nueva nota</button>
+      </div>
+      <div className="search-wrap"><span>🔍</span><input placeholder="Buscar notas..." value={search} onChange={e=>setSearch(e.target.value)}/></div>
+      {allTags.length>0&&<div className="tags-filter">
+        <span className="label">Filtrar:</span>
+        <Tag label="todas" active={!activeTag} onClick={()=>setActiveTag(null)}/>
+        {allTags.map(t=><Tag key={t} label={t} active={activeTag===t} onClick={()=>setActiveTag(activeTag===t?null:t)}/>)}
+      </div>}
+    </div>
+    <div className="grid">
+      {filtered.length===0
+        ?<div className="empty"><div>📭</div><p>No hay notas que coincidan</p></div>
+        :filtered.map(n=><Card key={n.id} note={n} onEdit={setModal} onDelete={delNote}/>)
+      }
+    </div>
+    {modal!==null&&<Modal note={modal} onSave={saveNote} onClose={()=>setModal(null)}/>}
+  </>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
